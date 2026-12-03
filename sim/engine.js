@@ -200,9 +200,9 @@ const Parts = {
     g.box(x + 2.2, y + 1.6, z + .7, 2.4, 2.4, .5, '#111'); g.box(x + .3, y + d - .7, z + .7, w - 3, .4, .7, '#222'); g.toptext(x + .7, y + 1.2, z + .75, 'Pi 4', 1.1);
     return [x + w / 2, y + d / 2, z + .7];
   },
-  psu(g, x, y, z, w = 11, d = 6, h = 4.8) {
+  psu(g, x, y, z, w = 11, d = 6, h = 4.8, label = '12V 10A') {
     g.box(x, y, z, w, d, h, '#aab3bc'); for (let i = 0; i < 6; i++) g.box(x + 1 + i * (w - 2) / 6, y + .6, z + h, .5, d - 1.2, .12, '#6f7a85');
-    g.box(x + w - .3, y + 1, z + 1.2, .6, d - 2, 2.2, '#27a35a'); g.facetext(x + .8, y + d, z + h - .9, '12V 10A', 1.5, '#2b2f36');
+    g.box(x + w - .3, y + 1, z + 1.2, .6, d - 2, 2.2, '#27a35a'); g.facetext(x + .8, y + d, z + h - .9, label, 1.5, '#2b2f36');
     return [x + w / 2, y + d / 2, z + h];
   },
   l298n(g, x, y, z, w = 6.4, d = 5.6, lab = 'A4988') {
@@ -228,7 +228,7 @@ function el(tag, cls, html) { const e = document.createElement(tag); if (cls) e.
 
 class Shell {
   constructor(sim) {
-    this.sim = sim; this.running = false; this.speed = 1; this.hover = null; this.shape = 'ball'; this.kind = sim.kinds[0].id; this.stepMode = false;
+    this.sim = sim; this.running = false; this.speed = 1; this.hover = null; this.shape = (sim.shapes || ['ball'])[0]; this.kind = sim.kinds[0].id; this.stepMode = false;
     document.title = sim.title + ' – simulation';
     const app = $('#app');
     app.innerHTML = `
@@ -264,7 +264,7 @@ class Shell {
   buildUI() {
     const s = this.sim;
     $('#kinds').append(...s.kinds.map(k => { const b = el('button', 'chip' + (k.id === this.kind ? ' on' : ''), `<i style="background:${k.hex}"></i>${k.name}`); b.onclick = () => { this.kind = k.id; [...$('#kinds').children].forEach(c => c.classList.toggle('on', c === b)); }; return b; }));
-    $('#shapes').append(...['ball', 'cube'].map(sh => { const b = el('button', sh === this.shape ? 'on' : '', sh === 'ball' ? '● Ball' : '■ Cube'); b.onclick = () => { this.shape = sh; [...$('#shapes').children].forEach(c => c.classList.toggle('on', c === b)); }; return b; }));
+    $('#shapes').append(...(s.shapes || ['ball', 'cube']).map(sh => { const b = el('button', sh === this.shape ? 'on' : '', sh === 'ball' ? '● Ball' : sh === 'cap' ? '⬭ Bottle cap' : '■ Cube'); b.onclick = () => { this.shape = sh; [...$('#shapes').children].forEach(c => c.classList.toggle('on', c === b)); }; return b; }));
     $('#pills').append(...STAGES.map(st => el('div', 'pill', st)));
     $('#opts').append(...(s.options || []).map(o => { const l = el('label', 'opt', `<input type="checkbox" ${o.value ? 'checked' : ''}> ${o.label}`); l.firstChild.onchange = e => { s.opts[o.id] = e.target.checked; }; s.opts[o.id] = !!o.value; return l; }));
     $('#bins').append(...s.bins.map((b, i) => el('div', 'bin', `<i style="background:${b.hex}"></i><span>${b.name}</span><b id="bc${i}">0</b>`)));
@@ -283,7 +283,7 @@ class Shell {
     $('#bReset').onclick = () => { s.reset(); this.running = false; this.stepMode = false; this.sync(); };
     $('#spd').oninput = e => { this.speed = +e.target.value; $('#spdv').textContent = this.speed + '×'; };
     $('#bAdd').onclick = () => s.enqueue(this.kind, this.shape);
-    $('#bRnd').onclick = () => { for (let i = 0; i < 5; i++) s.enqueue(s.kinds[Math.floor(Math.random() * s.kinds.length)].id, Math.random() < .6 ? 'ball' : 'cube'); };
+    $('#bRnd').onclick = () => { for (let i = 0; i < 5; i++) s.enqueue(s.kinds[Math.floor(Math.random() * s.kinds.length)].id, s.shapes ? s.shapes[0] : Math.random() < .6 ? 'ball' : 'cube'); };
     $('#bClr').onclick = () => { s.queue.length = 0; };
     this.cv.onmousemove = e => {
       const r = this.cv.getBoundingClientRect(), mx = e.clientX - r.left, my = e.clientY - r.top; let hit = null;
@@ -339,7 +339,7 @@ class Shell {
     $('#prog').style.width = (s.progress * 100).toFixed(0) + '%';
     $('#props').innerHTML = s.info().map(([k, v]) => `<tr><td>${k}</td><td>${v}</td></tr>`).join('');
     s.counts.forEach((n, i) => { $('#bc' + i).textContent = n; });
-    $('#stats').innerHTML = `Sorted <b>${s.stats.sorted}</b> · Correct <b>${s.stats.correct}</b> · Accuracy <b>${s.stats.sorted ? Math.round(100 * s.stats.correct / s.stats.sorted) : '–'}%</b> · Rejected <b>${s.stats.rejected}</b>`;
+    $('#stats').innerHTML = `Sorted <b>${s.stats.sorted}</b> · Correct <b>${s.stats.correct}</b> · Accuracy <b>${s.stats.sorted ? Math.round(100 * s.stats.correct / s.stats.sorted) : '–'}%</b> · ${s.rejLabel || "Rejected"} <b>${s.stats.rejected}</b>`;
     $('#qn').textContent = s.queue.length;
     $('#queue').innerHTML = s.queue.map(q => `<i class="${q.shape}" style="background:${s.kinds.find(k => k.id === q.kind).hex}"></i>`).join('') || '<em>empty – add objects</em>';
     $('#log').innerHTML = s.log.slice(-9).reverse().map(l => `<div>${l}</div>`).join('');

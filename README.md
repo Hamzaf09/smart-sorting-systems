@@ -9,7 +9,7 @@ Five original smart sorting concepts, each with a labelled isometric render and 
 | 03 | TiltSort Arena - servo-tilted plate with PD control | `sim/tiltsort.html` |
 | 04 | TriSense Line - conveyor with colour / height / metal fusion and pushers | `sim/trisense.html` |
 | 05 | Cascade Tower - screw lift, scan chamber, servo flap tree | `sim/cascade.html` |
-| 06 | Pustache Sorter - upgraded Tinkercad design: escapement, lit chamber, reject cup, swing chute | `sim/pustache.html` |
+| 06 | CapSort - bottle-cap colour sorter: slider, light box, swing chute, 4 bins | `sim/pustache.html` |
 
 Open `index.html` for the report and links to every simulation.
 
@@ -23,5 +23,5 @@ Serve the repository root with any static host (Cloudflare Pages: build command 
 - `renders/` - static labelled isometric renders (SVG + PNG)
 - `src/` - Python generator for the static renders (optional, not needed to run the site)
 
-## 3D model (Pustache Sorter)
-`3d/pustache.html` is an interactive 3D viewer (orbit, explode, parts list). `3d/downloads/` has the assembly STL, 30 per-part STLs and a BOM CSV; import into Fusion 360 / Tinkercad. Regenerate with `python3 src/pustache_cad.py` (numpy only). Units: mm, Z up.
+## 3D model (CapSort)
+`3d/pustache.html` is an interactive 3D viewer (orbit, explode, parts list). `3d/downloads/` has the assembly STL, 32 per-part STLs and a BOM CSV; import into Fusion 360 / Tinkercad. Regenerate with `python3 src/pustache_cad.py` (numpy only). Units: mm, Z up.
