@@ -7,7 +7,7 @@ export const COLOURS = { R: '#C4706A', G: '#5F937A', B: '#5F83AC', X: '#9BA2A5' 
 const CAP_COLOURS = { R: '#c23b34', G: '#2f8a5b', B: '#2f69ad', X: '#eceae4', unknown: '#d9d5ca' };
 
 // positions, copied from synthetix_v2.py
-const CX = 160, CY = 60, TX = 120, ZG = 226, DECK = 258.6, SLIDER_TOP = 270.6, CHUTE_END = 84;
+const CX = 160, CY = 60, TX = 123, ZG = 226, REST = 236, DECK = 258.6, SLIDER_TOP = 270.6, CHUTE_END = 84;
 const SX = 85, SY = 47, GATE = [128, 220], CUP_R = 120, CAP_H = 14, SLOPE = Math.tan(25 * Math.PI / 180);
 const floorZ = u => 92 + SLOPE * (100 - u);           // chute floor height at distance u from its axis
 const D = Math.PI / 180;
@@ -183,7 +183,7 @@ export class Machine {
     this.camera = new THREE.PerspectiveCamera(30, 1, 20, 4000);
     this.camera.up.set(0, 0, 1);
     this.eye = new THREE.PerspectiveCamera(38, 1.6, 4, 400);        // what the webcam sees
-    this.eye.up.set(0, 0, 1); this.eye.position.set(CX, 158, 235); this.eye.lookAt(CX, CY, 232);
+    this.eye.up.set(0, 0, 1); this.eye.position.set(CX, 158, 245); this.eye.lookAt(CX, CY, 242);
     this.light();
     this.build(data);
     this.root.traverse(o => { if (o.isMesh) { o.castShadow = !o.material.transparent || o.material === M.servo; o.receiveShadow = true; } });
@@ -254,7 +254,9 @@ export class Machine {
     add(top, back);
 
     // printed parts
-    for (const id of ['collar_low', 'collar_high', 's1_bracket', 's2_shelf', 'cam_arm', 'rail_back', 'rail_front', 'standoffs', 'foot_1', 'foot_2', 'ir_post_red', 'ir_post_green', 'ir_post_blue', 'ir_post_other']) add(printed(id, sage));
+    for (const id of ['collar_low', 's1_bracket', 's2_shelf', 'rail_back', 'rail_front']) add(printed(id, sage));
+    for (const id of ['cam_post', 'cam_plate', 'stick_red', 'stick_green', 'stick_blue', 'stick_other']) add(printed(id, M.wood));
+    for (const id of ['angle_1', 'angle_2', 'spacers']) add(printed(id, M.steel));
     add(printed('tube', sage, true), printed('head', sage, true));
     this.slider = group(printed('slider', moving)); add(this.slider);
     this.crank = about(SX, SY, 0, printed('crank', moving));
@@ -290,7 +292,7 @@ export class Machine {
     tcs.position.set(185, CY, 237.6); add(tcs);
 
     // IR sensors: one at the light box, one per cup
-    this.boxIR = irModule(); this.boxIR.rotation.z = Math.PI; this.boxIR.position.set(103, CY + 5, 230.6); add(this.boxIR);
+    this.boxIR = irModule(); this.boxIR.rotation.z = Math.PI; this.boxIR.position.set(103, CY + 5, 240.6); add(this.boxIR);
     this.seat = {};
     for (const a of [36, 72, 108, 144]) {
       const m = irModule(), r = CUP_R + 51;
@@ -305,7 +307,7 @@ export class Machine {
       box(12, 12, 24, M.black, -6, -4, -38), softBox(46, 34, 5, 2, M.black, 0, 4, -40), rod(1.2, .6, this.camLed = mat('#567', .4, 0, { emissive: '#5fb0ff', emissiveIntensity: .3 }), 21, -12, 6, 'y'));
     for (const i of [1, 2, 3, 6]) { cam.children[i].geometry.rotateX(Math.PI); }
     const hd = label('1080p', 14, 5, { fg: '#cfd6d8', px: 60 }); hd.rotation.set(Math.PI / 2, 0, 0); hd.position.set(-20, -12.2, -9); cam.add(hd);
-    cam.position.set(CX, 172, 235); add(cam);
+    cam.position.set(CX, 172, 241); add(cam);
 
     // Arduino Uno
     const uno = group(box(68.6, 53.3, 1.6, M.uno), box(16, 12, 10.8, M.steel, -6.5, 31.5, 1.6), box(13.5, 9, 10.8, M.black, -2, 3.3, 1.6), box(35.5, 7.6, 4, M.chip, 28, 11, 1.6),
@@ -314,7 +316,7 @@ export class Machine {
     for (let i = 0; i < 14; i++) for (const y of [10.2, 18.6]) uno.add(box(.6, .8, 2.6, M.steel, 29.2 + i * 2.54, y, 1.6));
     const un = label('UNO', 18, 8, { px: 110 }); un.position.set(48, 33, 1.7); un.rotation.z = Math.PI; uno.add(un);
     this.power = mat('#7fd18a', .4, 0, { emissive: '#39ff70', emissiveIntensity: 2 }); uno.add(box(2, 1.2, 1, this.power, 60, 38, 1.6));
-    uno.position.set(45, 14, 6); add(uno);
+    uno.position.set(45, 14, 4.8); add(uno);
 
     // breadboard with the button, power supply
     const holes = canvasTexture(1024, 688, (c, w, h) => {
@@ -335,14 +337,14 @@ export class Machine {
     add(...loom([[104, 47, 233], [104, 22, 216], [84, 10, 185], [78, 9, 80], [80, 12, 24], [86, 17, 16]], servoWires),
       ...loom([[134, 12, 216], [122, 9, 170], [100, 9, 90], [92, 11, 28], [94, 17, 16]], servoWires),
       ...loom([[178, 60, 103], [186, 34, 84], [150, 10, 62], [112, 10, 34], [102, 17, 16]], servoWires),
-      ...loom([[100, 65, 234], [88, 40, 220], [68, 10, 175], [64, 9, 70], [66, 34, 26], [68, 64, 16]], sensor),
+      ...loom([[100, 65, 244], [88, 32, 226], [68, 10, 175], [64, 9, 70], [66, 34, 26], [68, 64, 16]], sensor),
       ...loom([[195, 60, 250], [206, 40, 242], [203, 10, 195], [206, 9, 60], [150, 9, 30], [108, 17, 16]], ['#c4413a', '#2b2d2f', '#5f83ac', '#5f937a', '#d9b23f']),
       ...loom([[214, 44, 13], [206, 52, 10], [196, 44, 10]], ['#c4413a', '#2b2d2f']));
     for (const a of [36, 72, 108, 144]) {
       const p = r => [CX + r * Math.cos(a * D), CY + r * Math.sin(a * D)], [x, y] = p(178), [bx, by] = p(170), e = 70 + (a - 36) / 36 * 8;
       add(...loom([[x, y, 88.8], [...p(186), 80], [bx + 6 * Math.sin(a * D), by, 40], [...p(176), 6], [...p(150).map((v, i) => i ? Math.min(v + 26, 244) : v), 1.6], [a > 90 ? 22 : 300, a > 90 ? 160 : 170, 1.6], [a > 90 ? 26 : 280, 84, 1.6], [e + 14, 78, 3], [e, 64, 16]], sensor));
     }
-    this.webcam = [cam, wire([[CX + 6, 184, 234], [CX + 20, 204, 234], [CX + 52, 206, 256], [236, 140, 260], [240, 20, 256], [262, 9, 150], [312, 9, 30], [350, 40, -3], [430, 60, -4]], '#2b2d2f', 1.8)];
+    this.webcam = [cam, wire([[CX + 6, 184, 240], [CX + 8, 214, 236], [CX + 14, 246, 214], [CX + 13, 245, 120], [CX + 14, 246, 20], [CX + 24, 256, -3], [300, 262, -4], [430, 150, -4]], '#2b2d2f', 1.8)];
     add(this.webcam[1], wire([[40, 51.5, 13], [20, 52, 13], [-20, 60, -2], [-110, 90, -4]], '#2b2d2f', 2.2), wire([[270, 29, 12], [300, 24, 8], [345, 20, -2], [430, 18, -4]], '#2b2d2f', 2.2));
 
     this.capG = capGeometry();
@@ -420,7 +422,7 @@ export class Machine {
     this.riding = cap;
     await this.turn('slider', 180, 330);
     this.riding = null;
-    this.moving.push({ cap, kind: 'fall', v: 0, to: ZG + .2, dx: CX });
+    this.moving.push({ cap, kind: 'fall', v: 0, to: REST + .2, dx: CX });
     await this.until(() => !this.moving.some(m => m.cap === cap));
     if (this.current === cap) this.boxIR.userData.set(true);
     await this.wait(120);
@@ -439,7 +441,7 @@ export class Machine {
 
   async sort(label) {
     const a = this.angles[label], cap = this.current ?? this.newCap(label), seat = this.seat[a];
-    if (!this.current) { cap.position.set(CX, CY, ZG + .2); this.root.add(cap); }
+    if (!this.current) { cap.position.set(CX, CY, REST + .2); this.root.add(cap); }
     await this.turn('chute', a, 250);
     await this.wait(200);
     this.turn('gate', 90, 640);
@@ -448,7 +450,7 @@ export class Machine {
     const target = this.slot(a);
     seat.caps.push(cap);
     if (this.fast) this.place(cap, target);
-    else this.moving.push({ cap, kind: 'drop', a: a * D, v: 0, to: ZG + .2, target });
+    else this.moving.push({ cap, kind: 'drop', a: a * D, v: 0, to: REST + .2, target });
     await this.until(() => !this.moving.some(m => m.cap === cap));
     this.delivered = { cap, seat };
   }
@@ -473,7 +475,7 @@ export class Machine {
     this.crank.rotation.z = -this.servo.slider.pos * D;
     this.gate.rotation.y = this.servo.gate.pos * D;
     this.chute.rotation.z = (this.servo.chute.pos - 90) * D;
-    if (this.riding) this.riding.position.x = TX + push;
+    if (this.riding) this.riding.position.x = Math.max(TX, 120 + push);
 
     // the caps in the tube rest on the slider, then drop to the deck when it is back
     const base = push > 1 || this.riding ? SLIDER_TOP + CAP_H - 12 + .15 : DECK;
