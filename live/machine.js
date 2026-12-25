@@ -277,8 +277,8 @@ export class Machine {
 
     // servos
     const s3 = servo(), s2 = servo(), s1 = servo();
-    s3.position.set(SX, SY, 252.9); s2.position.set(CX, CY, floorZ(0) - 15);
-    s1.rotation.x = -Math.PI / 2; s1.position.set(GATE[0], 31.9, GATE[1]);
+    s3.position.set(SX, SY, 253.2); s2.position.set(CX, CY, floorZ(0) - 18);
+    s1.rotation.x = -Math.PI / 2; s1.position.set(GATE[0], 28.8, GATE[1]);
     add(s1, s2, s3);
 
     // colour sensor on the +X wall of the light box
