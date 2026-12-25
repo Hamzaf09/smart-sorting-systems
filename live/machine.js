@@ -289,7 +289,7 @@ export class Machine {
     for (const c of tcs.children.slice(1, 7)) { c.rotation.y = Math.PI; c.position.x = 0; }
     tcs.children[2].position.x = -6.4;
     tcs.children.slice(7).forEach(c => { c.position.x = 5.5; });
-    tcs.position.set(185, CY, 237.6); add(tcs);
+    tcs.position.set(185, CY, 243.6); add(tcs);
 
     // IR sensors: one at the light box, one per cup
     this.boxIR = irModule(); this.boxIR.rotation.z = Math.PI; this.boxIR.position.set(103, CY + 5, 240.6); add(this.boxIR);
