@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Synthetix</title>
+<link rel="stylesheet" href="style.css">
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
+</head>
+<body>
+<header>
+  <div class="brand"><span class="dots"><i></i><i></i><i></i><i></i></span><b>Synthetix</b><span class="sub" data-t="sub"></span></div>
+  <div class="actions">
+    <span class="status" id="status" role="status"></span>
+    <button id="play"></button>
+    <button id="clear" data-t="clear"></button>
+    <button id="lang" class="quiet"></button>
+  </div>
+</header>
+
+<main>
+  <section class="stage" id="stage">
+    <canvas id="canvas"></canvas>
+    <div class="views" id="views">
+      <button data-view="all" data-t="viewAll"></button><button data-view="box" data-t="viewBox"></button><button data-view="chute" data-t="viewChute"></button><button data-view="top" data-t="viewTop"></button>
+      <button id="follow" data-t="follow" aria-pressed="false"></button><button id="clearParts" data-t="inside" aria-pressed="true"></button>
+    </div>
+    <figure class="eye" id="eye"><div id="inset"></div><img id="photo" alt="" hidden><figcaption id="eyeText"></figcaption></figure>
+    <p class="alert" id="alert" role="alert" hidden></p>
+    <p class="loading" id="loading" data-t="loading"></p>
+  </section>
+
+  <aside>
+    <section class="decision" id="decision"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="48"/><circle cx="50" cy="50" r="33.6" class="in"/></svg>
+      <div><span class="eyebrow" data-t="decision"></span><strong id="verdict"></strong><span id="votes"></span></div></section>
+    <ol class="steps" id="steps"></ol>
+    <section class="try" id="try"><span data-t="try"></span><div id="tryCaps"></div></section>
+  </aside>
+
+  <section class="bins" id="bins" dir="ltr"></section>
+</main>
+<script type="module" src="app.js"></script>
+</body>
+</html>

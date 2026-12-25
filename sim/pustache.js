@@ -1,5 +1,5 @@
 'use strict';
-/* CAPSORT (project 6): feed tube -> servo slider (one cap at a time) -> light box (IR + camera)
+/* SYNTHETIX (project 6): feed tube -> servo slider (one cap at a time) -> light box (IR + camera)
    -> 5-picture colour vote -> gate -> servo swing chute -> 4 bins (RED / GREEN / BLUE / OTHER). Units: cm */
 (() => {
   const G = 260, DEG = Math.PI / 180, CX = 22, CY = 22, TX = 18, RC = 19, RO = 14.5, ZG1 = 34, ZDECK = 39.4, STROKE = 4.1, CR = 1.5, HOME = 90;
@@ -18,7 +18,7 @@
   const rank = { feed: 0, tube: 0, push: 1, drop1: 1, chamber: 1, scan: 2, decide: 3, aim: 3, fall2: 4, slide: 4, air: 5 };
 
   const sim = {
-    num: '06', title: 'CAPSORT', subtitle: 'Sorts bottle caps by colour for recycling · tube + slider · light box with camera · swing chute · 4 bins', shapes: ['cap'], rejLabel: 'Other',
+    num: '06', title: 'SYNTHETIX', subtitle: 'Sorts bottle caps by colour for recycling · tube + slider · light box with camera · swing chute · 4 bins', shapes: ['cap'], rejLabel: 'Other',
     kinds: KINDS, bins: BINS, options: [
       { id: 'noise', label: 'Noisy camera (forces re-scan / Other)', value: false },
       { id: 'light', label: 'Venue lighting changed (colours shift)', value: false },

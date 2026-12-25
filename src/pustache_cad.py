@@ -1,4 +1,4 @@
-"""CapSort (project 6, formerly Pustache Sorter) - parametric 3D model (millimetres, Z up).
+"""Synthetix (project 6, formerly Pustache Sorter) - parametric 3D model (millimetres, Z up).
 Outputs per-part binary STL, one merged assembly STL, and parts.json for the web viewer.
 Pure numpy; no CAD kernel needed.  Run:  python3 src/pustache_cad.py
 """
@@ -199,10 +199,10 @@ def main():
         allm.append(p['mesh'])
         out.append(dict(id=p['id'], name=p['name'], group=p['group'], color=p['color'], alpha=p['alpha'], make=p['make'], qty=p['qty'], note=p['note'],
                         v=[round(float(x), 2) for x in V.reshape(-1)], f=[int(x) for x in F.reshape(-1)]))
-    write_stl(os.path.join(OUT, 'downloads', 'CapSort_assembly.stl'), merge(allm), 'CapSort assembly')
+    write_stl(os.path.join(OUT, 'downloads', 'Synthetix_assembly.stl'), merge(allm), 'Synthetix assembly')
     with open(os.path.join(OUT, 'parts.json'), 'w') as f:
         json.dump(out, f, separators=(',', ':'))
-    with open(os.path.join(OUT, 'downloads', 'CapSort_BOM.csv'), 'w') as f:
+    with open(os.path.join(OUT, 'downloads', 'Synthetix_BOM.csv'), 'w') as f:
         f.write('No,Part,Group,Qty,Make / buy,Note\n')
         for i, p in enumerate(PARTS, 1):
             f.write(f'{i},"{p["name"]}",{p["group"]},{p["qty"]},"{p["make"]}","{p["note"]}"\n')
